@@ -1,9 +1,8 @@
 import { GoogleGenAI } from "@google/genai";
 
-const delay = (ms: number) =>
-  new Promise((resolve) => setTimeout(resolve, ms));
+const delay = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
-export const generateAIResponse = async (prompt: string) => {
+export const generateAIResponse = async (prompt: string, schema?: object) => {
   const ai = new GoogleGenAI({
     apiKey: process.env.GEMINI_API_KEY,
   });
@@ -12,9 +11,19 @@ export const generateAIResponse = async (prompt: string) => {
 
   for (let attempt = 1; attempt <= maxAttempts; attempt++) {
     try {
+      //   const response = await ai.models.generateContent({
+      //     model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+      //     contents: prompt,
+      //   });
       const response = await ai.models.generateContent({
         model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
         contents: prompt,
+        ...(schema && {
+          config: {
+            responseMimeType: "application/json",
+            responseJsonSchema: schema,
+          },
+        }),
       });
 
       return response.text;
